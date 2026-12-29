@@ -11,24 +11,37 @@ namespace XiWorld
     {
         struct Entry
         {
-            public string name, blurb; public Action action;
-            public Entry(string n, string b, Action a) { name = n; blurb = b; action = a; }
+            public string name, blurb; public Act action; public System.Action callback;
+            public Entry(string n, string b, Act a, System.Action cb = null) { name = n; blurb = b; action = a; callback = cb; }
         }
-        enum Action { None, Close, Settings, Profile }
+        enum Act { None, Close, Settings, Profile, Callback }
         enum Panel { None, Gamebar, Settings, Profile }
 
         // Lantern, Redline and Sentinel are full games inside XiWorld, not quests.
-        static readonly Entry[] Games =
+        static readonly Entry[] BaseGames =
         {
-            new Entry("XiWorld", "The hologram street. You are here.", Action.Close),
-            new Entry("Quests", "Nine quests as yourself. Coming to Unity XiWorld next.", Action.None),
-            new Entry("Theatre", "Watch together on an extra-large browser wall. Coming soon.", Action.None),
-            new Entry("XiRo: Lantern Over Victoria", "Full game, played inside XiWorld. Coming soon.", Action.None),
-            new Entry("XiRo: Redline", "Full racing game, played inside XiWorld. Coming soon.", Action.None),
-            new Entry("XiRo: Sentinel", "Full first-person game, played inside XiWorld. Coming soon.", Action.None),
-            new Entry("Muse profile", "Your Muse name and avatar.", Action.Profile),
-            new Entry("Settings", "Voice, graphics and turning.", Action.Settings),
+            new Entry("XiWorld", "The hologram street. You are here.", Act.Close),
+            new Entry("Quests", "Nine quests as yourself. Coming to Unity XiWorld next.", Act.None),
+            new Entry("Theatre", "Watch together on an extra-large browser wall. Coming soon.", Act.None),
+            new Entry("XiRo: Lantern Over Victoria", "Full game, played inside XiWorld. Coming soon.", Act.None),
+            new Entry("XiRo: Redline", "Full racing game, played inside XiWorld. Coming soon.", Act.None),
+            new Entry("XiRo: Sentinel", "Full first-person game, played inside XiWorld. Coming soon.", Act.None),
+            new Entry("Muse profile", "Your Muse name and avatar.", Act.Profile),
+            new Entry("Settings", "Voice, graphics and turning.", Act.Settings),
         };
+
+        // Base entries first, then anything an add-on registered (XiGamebar.Add), then profile and settings.
+        Entry[] Games = BaseGames;
+
+        void BuildEntries()
+        {
+            var list = new System.Collections.Generic.List<Entry>();
+            for (int i = 0; i < BaseGames.Length - 2; ++i) list.Add(BaseGames[i]);
+            foreach (var x in XiGamebar.Extras) list.Add(new Entry(x.name, x.blurb, Act.Callback, x.onChoose));
+            list.Add(BaseGames[BaseGames.Length - 2]);
+            list.Add(BaseGames[BaseGames.Length - 1]);
+            Games = list.ToArray();
+        }
 
         public XiPlayer player;
         Panel _panel = Panel.None;
@@ -43,6 +56,7 @@ namespace XiWorld
 
         void Start()
         {
+            BuildEntries();
             _headerUntil = Time.unscaledTime + 4f;
             // First start on a flat screen asks for the Muse name and avatar. In a headset you start as
             // XiRo and set the profile from the PC (typing in VR comes with the Quest version).
@@ -100,9 +114,10 @@ namespace XiWorld
         {
             switch (e.action)
             {
-                case Action.Close: Close(); break;
-                case Action.Settings: _panel = Panel.Settings; _settingsSel = 0; break;
-                case Action.Profile: OpenProfile(); break;
+                case Act.Close: Close(); break;
+                case Act.Settings: _panel = Panel.Settings; _settingsSel = 0; break;
+                case Act.Profile: OpenProfile(); break;
+                case Act.Callback: Close(); e.callback?.Invoke(); break;
             }
         }
 
