@@ -17,8 +17,7 @@ namespace XiWorld
         enum Action { None, Close, Settings, Profile }
         enum Panel { None, Gamebar, Settings, Profile }
 
-        // Lantern, Redline and Sentinel are full games inside XiWorld, not quests. The builder and the
-        // desktop are not in the PC version; they belong to the Quest and VR versions only.
+        // Lantern, Redline and Sentinel are full games inside XiWorld, not quests.
         static readonly Entry[] Games =
         {
             new Entry("XiWorld", "The hologram street. You are here.", Action.Close),

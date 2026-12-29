@@ -3,8 +3,8 @@
 © 2026 King Ximan / Nikola Solutions LLC. Private.
 
 XiWorld rebuilt in Unity, so one project can reach Windows PC, PC VR (Quest over Link), Meta Quest on
-its own, and later Xbox and PlayStation. The C++ XiWorld (XiRo-VR repo) keeps shipping on PC until this
-version catches up.
+its own, and later Xbox and PlayStation. The C++ XiWorld keeps shipping on PC until this version
+catches up.
 
 ## What's in version 0.1.0
 
@@ -19,8 +19,6 @@ version catches up.
   XiRo: Lantern Over Victoria, XiRo: Redline, XiRo: Sentinel (full games inside XiWorld, not quests),
   Muse profile, Settings. The games, quests and theatre say "coming soon" for now.
 - Settings: voice control (off by default, opt-in only), graphics Auto/High/Low, VR snap or smooth turn.
-- Not in the PC version: the builder and the desktop. They belong to the Quest and VR versions only and
-  come later from the private code.
 
 Not yet: quests, the three games, the theatre with the extra-large browser wall, multiplayer rooms,
 Muse avatar bodies, voice commands, typing a Muse name inside VR.
