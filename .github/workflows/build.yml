@@ -1,0 +1,52 @@
+# XiWorld (Unity) builds for Windows PC and Meta Quest (Android), with GameCI.
+# Runs only when started by hand (Actions tab > Build XiWorld Unity > Run workflow), because GitHub Actions
+# on private repos is blocked over billing right now, and because it needs Xi's own Unity licence.
+# Xi adds three repo secrets himself (Settings > Secrets and variables > Actions):
+#   UNITY_EMAIL, UNITY_PASSWORD  - the Unity account the licence belongs to
+#   UNITY_LICENSE                - the contents of the Unity licence file (see README)
+name: Build XiWorld Unity
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to build"
+        type: choice
+        options: [PC only, PC and Quest]
+        default: PC only
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform: [StandaloneWindows64, Android]
+    steps:
+      - name: Skip Quest when only PC was asked for
+        if: matrix.targetPlatform == 'Android' && inputs.target == 'PC only'
+        run: echo "Quest build skipped" && exit 0
+      - uses: actions/checkout@v4
+        if: matrix.targetPlatform != 'Android' || inputs.target != 'PC only'
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        if: matrix.targetPlatform != 'Android' || inputs.target != 'PC only'
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}
+      - uses: game-ci/unity-builder@v4
+        if: matrix.targetPlatform != 'Android' || inputs.target != 'PC only'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: XiWorld
+      - uses: actions/upload-artifact@v4
+        if: matrix.targetPlatform != 'Android' || inputs.target != 'PC only'
+        with:
+          name: XiWorld-Unity-${{ matrix.targetPlatform }}
+          path: build/${{ matrix.targetPlatform }}
+          retention-days: 3
